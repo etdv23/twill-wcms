@@ -1,0 +1,11 @@
+{
+  "resources/css/tailwind.css": {
+    "file": "assets/tailwind-DY2r84R7.css",
+    "src": "resources/css/tailwind.css",
+    "isEntry": true,
+    "name": "tailwind",
+    "names": [
+      "tailwind.css"
+    ]
+  }
+}

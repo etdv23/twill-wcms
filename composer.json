@@ -1,0 +1,24 @@
+{
+  "name": "etdv/twill-wcms",
+  "description": "A Twill CMS package",
+  "homepage": "https://github.com/etdv23/twill-website-cms",
+  "license": "MIT",
+  "version": "0.1.0",
+  "require": {
+    "area17/twill": "^3.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "Etdv\\Wcms\\": "src"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Etdv\\Wcms\\ServiceProvider"
+      ]
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
+}
