@@ -1,0 +1,99 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/pestphp/pest-plugin-phpstan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    # Keep defensive runtime checks on PHPDoc-typed input (e.g. list<ResolvedMenuItem>) from being reported as always true.
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - tests/*.cjs
+        - tests/support/phpstan
+    # Boots the host app, which Larastan needs to resolve facades, models and config.
+    bootstrapFiles:
+        - tests/support/phpstan-bootstrap.php
+    # Twill requires its global helpers (getLocales, twillTrans, moduleRoute, ...) at boot, not through Composer.
+    scanDirectories:
+        - vendor/area17/twill/src/Helpers
+    stubFiles:
+        - tests/support/phpstan/stubs/Media.stub
+        - tests/support/phpstan/stubs/ModuleRepository.stub
+        - tests/support/phpstan/stubs/TwillModelContract.stub
+    databaseMigrationsPath:
+        - src/Twill/Capsules/Menus/Database/migrations
+        - src/Twill/Capsules/Pages/Database/migrations
+        - src/Twill/Capsules/Posts/Database/migrations
+        - vendor/area17/twill/migrations/default
+    tmpDir: .phpstan.cache
+    # Keep these exceptions tied to vendor type gaps; unmatched patterns are reported.
+    ignoreErrors:
+        # Astrotomic Translatable: translate() returns ?Model, so translated columns read from it are unknown.
+        -
+            identifier: property.notFound
+            message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$(active|content|description|excerpt|label|title|url)\.$#'
+        # Twill HasSlug: getActiveSlug() is documented as returning A17\Twill\Models\Model.
+        -
+            identifier: property.notFound
+            message: '#^Access to an undefined property A17\\Twill\\Models\\Model\:\:\$slug\.$#'
+        # Twill Block: its table name comes from config, so Larastan cannot read its columns; blocks()/children() are untyped.
+        -
+            identifier: property.notFound
+            message: '#^Access to an undefined property A17\\Twill\\Models\\Block\:\:\$(content|editor_name|position)\.$#'
+        -
+            identifier: property.notFound
+            message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$children\.$#'
+        # Twill HasRevisions: revisions() is untyped, so revision rows are plain Models.
+        -
+            identifier: property.notFound
+            message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$(id|payload)\.$#'
+            path: tests/Feature/Posts/PostAdminTest.php
+        # Twill TwillModelContract: repository hooks and previewForRevision() expose only the contract,
+        # which omits the relations and attributes Twill's model traits add.
+        -
+            identifier: method.notFound
+            message: '#^Call to an undefined method A17\\Twill\\Models\\Contracts\\TwillModelContract\:\:(blocks|metadata|translations)\(\)\.$#'
+        -
+            identifier: property.notFound
+            message: '#^Access to an undefined property A17\\Twill\\Models\\Contracts\\TwillModelContract\:\:\$(blocks|categories|content|metadata|title)\.$#'
+        -
+            identifier: argument.type
+            message: '#^Parameter \#1 \$object of method Etdv\\Wcms\\Twill\\Capsules\\Posts\\Repositories\\PostRepository\:\:getFormFields\(\) expects Etdv\\Wcms\\Twill\\Capsules\\Posts\\Models\\Post, A17\\Twill\\Models\\Contracts\\TwillModelContract given\.$#'
+            path: tests/Feature/Posts/PostAdminTest.php
+        # Twill Revision: user() has no return type, so Larastan cannot see the relation named in $with.
+        -
+            identifier: larastan.relationExistence
+            message: '#^Relation ''user'' is not found in Etdv\\Wcms\\Twill\\Capsules\\(Pages\\Models\\PageRevision|Posts\\Models\\PostRevision) model\.$#'
+        # kalnoy/nestedset: its relations and query builder methods are untyped.
+        -
+            identifier: method.private
+            message: '#^Call to private method count\(\) of parent class Illuminate\\Database\\Eloquent\\Relations\\Relation<.+>\.$#'
+        -
+            identifier: method.notFound
+            message: '#^Call to an undefined method Kalnoy\\Nestedset\\DescendantsRelation\:\:withDepth\(\)\.$#'
+        -
+            identifier: method.notFound
+            message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder<Etdv\\Wcms\\Twill\\Capsules\\Posts\\Models\\PostCategory>\:\:(isBroken|rebuildTree)\(\)\.$#'
+        -
+            identifier: method.notFound
+            message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:withTrashed\(\)\.$#'
+        # Laravel: View::getFinder() returns ViewFinderInterface, which omits FileViewFinder::prependLocation().
+        -
+            identifier: method.notFound
+            message: '#^Call to an undefined method Illuminate\\View\\ViewFinderInterface\:\:prependLocation\(\)\.$#'
+        # Laravel: assertJsonValidationErrors() documents $responseKey as string, but null (the response root) works.
+        -
+            identifier: argument.type
+            message: '#^Parameter \$responseKey of method Illuminate\\Testing\\TestResponse<.+>\:\:assertJsonValidationErrors\(\) expects string, null given\.$#'
+        # Larastan: views registered at runtime in a test are not known view-strings.
+        -
+            identifier: argument.type
+            message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+            path: tests/Feature/Package/PackageViewsTest.php
+        # Pest: test() inside a helper function is typed as TestCall, not the bound TestCase.
+        -
+            identifier: method.notFound
+            message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\|Pest\\Support\\HigherOrderTapProxy\:\:twillRequest\(\)\.$#'

@@ -1,0 +1,18 @@
+@source '../../views/**/*.blade.php';
+@source '../../src/Twill/Components/**/*.php';
+@source '../../node_modules/tw-elements/src/js/free/components/collapse.js';
+@source '../../node_modules/tw-elements/src/js/free/components/carousel.js';
+
+@source not '../../dist';
+
+/* Matches descendants of a block whose text theme is light-on-dark, e.g. rich text nested in a Group. */
+@custom-variant wcms-text-light (.wcms-text-light &);
+
+@theme {
+    --color-wcms-button-dark: var(--wcms-button-dark, #0f172a);
+    --color-wcms-button-dark-hover: var(--wcms-button-dark-hover, #334155);
+    --color-wcms-button-light: var(--wcms-button-light, #ffffff);
+    --color-wcms-button-light-hover: var(--wcms-button-light-hover, #f1f5f9);
+    /* TW Elements' dark surface colour, used by its components under dark mode. */
+    --color-body-dark: #303030;
+}

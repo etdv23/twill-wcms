@@ -15,3 +15,7 @@ composer.lock
 /.github/clover.xml
 /node_modules
 /vendor
+/.phpstan.cache
+.claude
+/.agents/*
+!/.agents/skills/

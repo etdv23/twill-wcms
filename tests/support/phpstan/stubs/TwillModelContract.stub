@@ -1,0 +1,47 @@
+<?php
+
+namespace A17\Twill\Models\Contracts;
+
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * PHPStan validates project stubs against other stubs only, and ModuleRepository.stub
+ * names this interface, so it is restated here. Twill's own declaration also mixes in
+ * A17\Twill\Models\Model, which has no stub; code needing its methods should use the
+ * concrete model type, which the generic repositories now provide.
+ *
+ * @mixin \Illuminate\Database\Eloquent\Model
+ *
+ * @property int $id
+ */
+interface TwillModelContract
+{
+    /**
+     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
+     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     */
+    public function scopePublished(Builder $query): Builder;
+
+    /**
+     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
+     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     */
+    public function scopeAccessible(Builder $query): Builder;
+
+    /**
+     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
+     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     */
+    public function scopeOnlyTrashed(Builder $query): Builder;
+
+    /**
+     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $query
+     * @return Builder<\Illuminate\Database\Eloquent\Model>
+     */
+    public function scopeDraft(Builder $query): Builder;
+
+    /**
+     * @return array<int, string>
+     */
+    public function getTranslatedAttributes(): array;
+}

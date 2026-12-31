@@ -1,11 +1,17 @@
 {
-  "resources/css/tailwind.css": {
-    "file": "assets/tailwind-DY2r84R7.css",
-    "src": "resources/css/tailwind.css",
+  "resources/assets/js/wcms-preview.js": {
+    "file": "assets/wcms-preview-CG8iZDW8.js",
+    "name": "wcms-preview",
+    "src": "resources/assets/js/wcms-preview.js",
+    "isEntry": true
+  },
+  "resources/css/tw.css": {
+    "file": "assets/tw-CrQn_jg6.css",
+    "src": "resources/css/tw.css",
     "isEntry": true,
-    "name": "tailwind",
+    "name": "tw",
     "names": [
-      "tailwind.css"
+      "tw.css"
     ]
   }
 }

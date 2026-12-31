@@ -1,0 +1,98 @@
+<?php
+
+namespace A17\Twill\Repositories;
+
+use A17\Twill\Models\Contracts\TwillModelContract;
+
+/**
+ * Makes Twill's repository generic over its model, so repositories declared with
+ * `@extends ModuleRepository<Post>` return and receive Post in create(), beforeSave(), etc.
+ *
+ * @template TModel of TwillModelContract
+ */
+abstract class ModuleRepository
+{
+    /**
+     * @var TModel
+     */
+    protected $model;
+
+    /**
+     * @param  array<int|string, mixed>  $with
+     * @param  array<int|string, mixed>  $withCount
+     * @return TModel
+     */
+    public function getById(int $id, array $with = [], array $withCount = []): TwillModelContract {}
+
+    /**
+     * @param  array<string, mixed>  $fields
+     * @return TModel
+     */
+    public function create(array $fields): TwillModelContract {}
+
+    /**
+     * @param  array<string, mixed>  $fields
+     * @return TModel
+     */
+    public function createForPreview(array $fields): TwillModelContract {}
+
+    /**
+     * @param  array<string, mixed>  $fields
+     * @return TModel
+     */
+    public function update(int|string $id, array $fields): TwillModelContract {}
+
+    /**
+     * @return TModel|null
+     */
+    public function duplicate(int|string $id, string $titleColumnKey = 'title'): ?TwillModelContract {}
+
+    /**
+     * @param  TModel  $object
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     */
+    public function prepareFieldsBeforeSave(TwillModelContract $object, array $fields): array {}
+
+    /**
+     * @param  TModel  $object
+     * @param  array<string, mixed>  $fields
+     */
+    public function afterUpdateBasic(TwillModelContract $object, array $fields): void {}
+
+    /**
+     * @param  TModel  $object
+     * @param  array<string, mixed>  $fields
+     */
+    public function beforeSave(TwillModelContract $object, array $fields): void {}
+
+    /**
+     * @param  TModel  $model
+     * @param  array<string, mixed>  $fields
+     */
+    public function afterSaveOriginalData(TwillModelContract $model, array $fields): void {}
+
+    /**
+     * @param  TModel  $model
+     * @param  array<string, mixed>  $fields
+     */
+    public function afterSave(TwillModelContract $model, array $fields): void {}
+
+    /**
+     * @param  TModel  $object
+     */
+    public function afterDelete(TwillModelContract $object): void {}
+
+    /**
+     * @param  TModel  $model
+     * @param  array<string, mixed>  $fields
+     * @return TModel
+     */
+    public function hydrate(TwillModelContract $model, array $fields): TwillModelContract {}
+
+    /**
+     * @param  TModel  $object
+     * @return array<string, mixed>
+     */
+    public function getFormFields(TwillModelContract $object): array {}
+}

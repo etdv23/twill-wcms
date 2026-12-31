@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<ruleset name="Twill WCMS"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/squizlabs/php_codesniffer/phpcs.xsd">
+    <description>PSR-12, adjusted to match Laravel Pint's "laravel" preset.</description>
+
+    <file>config</file>
+    <file>routes</file>
+    <file>src</file>
+    <file>tests</file>
+
+    <exclude-pattern>*.blade.php</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <rule ref="PSR12">
+        <!-- Pint (new_with_parentheses) writes `new Foo` without parentheses. -->
+        <exclude name="PSR12.Classes.ClassInstantiation.MissingParentheses"/>
+        <!-- Pint does not wrap long lines; Laravel code has no line limit. -->
+        <exclude name="Generic.Files.LineLength"/>
+        <!-- PSR-12 requires spaces around `.`; Pint (concat_space) forbids them. Replaced below. -->
+        <exclude name="PSR12.Operators.OperatorSpacing"/>
+        <!-- Pint (class_definition) writes `new class($value)`. -->
+        <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceAfterKeyword"/>
+        <!-- Pint allows `use TraitA, TraitB;`. -->
+        <exclude name="PSR12.Traits.UseDeclaration.MultipleImport"/>
+        <!-- Pint keeps multi-line conditions as `if ($a\n    || $b) {`. -->
+        <exclude name="PSR12.ControlStructures.ControlStructureSpacing.FirstExpressionLine"/>
+        <exclude name="PSR12.ControlStructures.ControlStructureSpacing.CloseParenthesisLine"/>
+        <exclude name="PSR12.ControlStructures.ControlStructureSpacing.LineIndent"/>
+        <!-- Pint (no_blank_lines_after_phpdoc) removes the blank line PSR-12 wants after a file docblock. -->
+        <exclude name="PSR12.Files.FileHeader.SpacingAfterDocblockBlock"/>
+        <!--
+            Pint (single_line_empty_body) writes empty bodies as `{}`, e.g. promoted constructors.
+            phpcs cannot tell those apart from a misplaced brace, so Pint alone checks brace placement.
+        -->
+        <exclude name="Squiz.Functions.MultiLineFunctionDeclaration.BraceOnSameLine"/>
+        <exclude name="Squiz.WhiteSpace.ScopeClosingBrace.ContentBefore"/>
+    </rule>
+
+    <!-- Pint: binary_operator_spaces single_space, excluding concatenation. -->
+    <rule ref="Squiz.WhiteSpace.OperatorSpacing">
+        <properties>
+            <property name="ignoreNewlines" value="true"/>
+        </properties>
+    </rule>
+
+    <!-- Pint: single_quote. -->
+    <rule ref="Squiz.Strings.DoubleQuoteUsage.NotRequired"/>
+
+    <!-- Laravel files (config, routes, migrations, Pest tests) may declare symbols and run code together. -->
+    <rule ref="PSR1.Files.SideEffects.FoundWithSymbols">
+        <exclude-pattern>*/config/*</exclude-pattern>
+        <exclude-pattern>*/routes/*</exclude-pattern>
+        <exclude-pattern>*/database/*</exclude-pattern>
+        <exclude-pattern>*/tests/*</exclude-pattern>
+    </rule>
+
+    <!-- Pint: not_operator_with_successor_space, e.g. `! $value`. -->
+    <rule ref="Generic.Formatting.SpaceAfterNot">
+        <properties>
+            <property name="spacing" value="1"/>
+        </properties>
+    </rule>
+
+    <!-- Pint: concat_space none, e.g. `'a'.$b`. -->
+    <rule ref="Squiz.Strings.ConcatenationSpacing">
+        <properties>
+            <property name="spacing" value="0"/>
+            <property name="ignoreNewlines" value="true"/>
+        </properties>
+    </rule>
+
+    <!-- Pint: array_syntax short. -->
+    <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
+
+    <!-- Pint: cast_spaces single, e.g. `(int) $value`. -->
+    <rule ref="Generic.Formatting.SpaceAfterCast"/>
+
+    <!-- Pint: no_whitespace_in_blank_line, no_trailing_whitespace. -->
+    <rule ref="Squiz.WhiteSpace.SuperfluousWhitespace">
+        <properties>
+            <property name="ignoreBlankLines" value="false"/>
+        </properties>
+    </rule>
+
+    <rule ref="Squiz.PHP.LowercasePHPFunctions"/>
+    <rule ref="Squiz.Scope.MemberVarScope"/>
+    <rule ref="Squiz.WhiteSpace.LogicalOperatorSpacing"/>
+    <rule ref="Squiz.WhiteSpace.ObjectOperatorSpacing">
+        <properties>
+            <property name="ignoreNewlines" value="true"/>
+        </properties>
+    </rule>
+    <rule ref="Squiz.WhiteSpace.SemicolonSpacing"/>
+
+    <rule ref="Generic.Classes.DuplicateClassName"/>
+    <rule ref="Generic.CodeAnalysis.EmptyStatement"/>
+    <rule ref="Generic.CodeAnalysis.ForLoopShouldBeWhileLoop"/>
+    <rule ref="Generic.CodeAnalysis.ForLoopWithTestFunctionCall"/>
+    <rule ref="Generic.CodeAnalysis.JumbledIncrementer"/>
+    <rule ref="Generic.CodeAnalysis.UnconditionalIfStatement"/>
+    <rule ref="Generic.CodeAnalysis.UnnecessaryFinalModifier"/>
+    <rule ref="Generic.CodeAnalysis.UselessOverridingMethod"/>
+    <rule ref="Squiz.PHP.DisallowSizeFunctionsInLoops"/>
+    <rule ref="Squiz.PHP.GlobalKeyword"/>
+    <rule ref="Squiz.PHP.NonExecutableCode"/>
+    <rule ref="Squiz.Scope.StaticThisUsage"/>
+
+    <!-- Complexity: warn above the first value, fail above the second. -->
+    <rule ref="Generic.Metrics.CyclomaticComplexity">
+        <properties>
+            <property name="complexity" value="20"/>
+            <property name="absoluteComplexity" value="50"/>
+        </properties>
+    </rule>
+    <rule ref="Generic.Metrics.NestingLevel">
+        <properties>
+            <property name="nestingLevel" value="5"/>
+            <property name="absoluteNestingLevel" value="15"/>
+        </properties>
+    </rule>
+
+    <rule ref="Generic.PHP.DeprecatedFunctions"/>
+    <rule ref="Squiz.PHP.DiscouragedFunctions">
+        <properties>
+            <property name="error" value="true"/>
+        </properties>
+    </rule>
+    <rule ref="Generic.PHP.ForbiddenFunctions">
+        <properties>
+            <property name="forbiddenFunctions" type="array">
+                <element key="dd" value="null"/>
+                <element key="dump" value="null"/>
+                <element key="ray" value="null"/>
+                <element key="sizeof" value="count"/>
+                <element key="delete" value="unset"/>
+            </property>
+        </properties>
+    </rule>
+    <!-- Menu documentation tests evaluate checked-in PHP examples and silence cleanup failures. -->
+    <rule ref="Squiz.PHP.Eval">
+        <exclude-pattern>*/tests/*</exclude-pattern>
+    </rule>
+    <rule ref="Generic.PHP.NoSilencedErrors">
+        <exclude-pattern>*/tests/*</exclude-pattern>
+    </rule>
+</ruleset>
